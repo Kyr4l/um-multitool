@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Kyr4l
-// g++ -std=c++17 -I. -I.. -I../../../resources/universal-mod/um-dll tests/rating_test.cpp mapedit/rating.cpp -o /tmp/rating_test && /tmp/rating_test
+// g++ -std=c++17 -I. -Ium-dll tests/rating_test.cpp mapedit/rating.cpp -o /tmp/rating_test && /tmp/rating_test
 #include <cstdio>
 
 #include "mapedit/rating.hpp"

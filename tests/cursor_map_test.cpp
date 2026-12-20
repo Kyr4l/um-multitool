@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Kyr4l
-// g++ -std=c++17 -O1 -I../../resources/universal-mod/um-dll tests/cursor_map_test.cpp -o /tmp/cursor_map_test && /tmp/cursor_map_test
+// g++ -std=c++17 -O1 -Ium-dll tests/cursor_map_test.cpp -o /tmp/cursor_map_test && /tmp/cursor_map_test
 // BORDERLESS_SCALE's cursor mapping (um-dll/um_cursor_map.hpp).
 #include <cstdio>
 #include <cstdlib>

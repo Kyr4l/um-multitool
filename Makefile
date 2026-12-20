@@ -29,8 +29,13 @@ IMGUI_DIR = vendor/imgui
 IMGUI_SRCS = $(IMGUI_DIR)/imgui.cpp $(IMGUI_DIR)/imgui_draw.cpp $(IMGUI_DIR)/imgui_tables.cpp \
              $(IMGUI_DIR)/imgui_widgets.cpp $(IMGUI_DIR)/imgui_impl_glfw.cpp $(IMGUI_DIR)/imgui_impl_opengl2.cpp
 SRCS = main.cpp i18n.cpp splash.cpp popout.cpp ddsmmp.cpp inireg.cpp mobdumper.cpp restool.cpp xlsxdb.cpp dbexport.cpp db_model.cpp db_diff.cpp mp_stats.cpp db_editor.cpp text_editor.cpp inireg_editor.cpp mp_editor.cpp alerts.cpp log.cpp gui_main.cpp viewer/viewer_app.cpp mapedit/map_files.cpp mapedit/map_sidebar.cpp mapedit/map_script.cpp mapedit/map_quest.cpp mapedit/map_objects.cpp mapedit/map_terrain.cpp mapedit/map_simulation.cpp mapedit/map_transform.cpp mapedit/map_minimap.cpp mapedit/map_app.cpp mapedit/map_rating.cpp mapedit/rating.cpp mapedit/rating_cli.cpp dllconnect/connector_app.cpp texedit/texture_app.cpp texedit/quest_map.cpp vendor/stb/stb_image_impl.cpp $(IMGUI_SRCS)
-# um.dll's mission script checker is shared with the Map Editor's checks (not copied).
-UMDLL_DIR = ../../resources/universal-mod/um-dll
+# um.dll's mission script checker is shared with the Map Editor's checks: um-dll/ holds a copy of the headers
+# of EI-Universal-Mod's resources/universal-mod/um-dll (where um.dll is built). When this repository is
+# EI-Universal-Mod's tools/um-multitool submodule, `make umdll-check` compares the two and `make umdll-sync`
+# copies UM's into um-dll/ (UM_DIR: the EI-Universal-Mod checkout, ../.. by default).
+UMDLL_DIR ?= um-dll
+UMDLL_HEADERS = mob_script_check.hpp mob_script_functions.hpp um_cursor_map.hpp
+UM_DIR ?= ../..
 HDRS = $(wildcard *.hpp) lang/ru.txt $(wildcard viewer/*.hpp) $(wildcard mapedit/*.hpp) $(wildcard dllconnect/*.hpp) $(wildcard texedit/*.hpp) $(UMDLL_DIR)/mob_script_check.hpp $(UMDLL_DIR)/mob_script_functions.hpp $(wildcard sfx/*.mp3)
 
 # -I. lets viewer/ share this directory's cp1251.hpp; -isystem keeps -Wextra off vendored code.
@@ -151,7 +156,17 @@ $(TARGET)-xp32.exe: $(XP32_OBJS) um-multitool-res32.o
 
 -include $(LINUX_OBJS:.o=.d) $(WIN_OBJS:.o=.d) $(XP32_OBJS:.o=.d)
 
+umdll-check:
+	@test -d "$(UM_DIR)/resources/universal-mod/um-dll" || { echo "No EI-Universal-Mod checkout at UM_DIR=$(UM_DIR)" >&2; exit 1; }
+	@status=0; for f in $(UMDLL_HEADERS); do \
+		cmp -s "$(UM_DIR)/resources/universal-mod/um-dll/$$f" "um-dll/$$f" && echo "same:    $$f" || { echo "differs: $$f"; status=1; }; \
+	done; exit $$status
+
+umdll-sync:
+	@test -d "$(UM_DIR)/resources/universal-mod/um-dll" || { echo "No EI-Universal-Mod checkout at UM_DIR=$(UM_DIR)" >&2; exit 1; }
+	cp $(addprefix $(UM_DIR)/resources/universal-mod/um-dll/,$(UMDLL_HEADERS)) um-dll/
+
 clean:
 	rm -rf build um-multitool um-multitool.exe um-multitool-xp32.exe $(APPIMAGE) $(FLATPAK) $(WIN_RES) um-multitool-res32.o
 
-.PHONY: all linux win xp appimage flatpak clean
+.PHONY: all linux win xp appimage flatpak clean umdll-check umdll-sync

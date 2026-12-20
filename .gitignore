@@ -1,0 +1,32 @@
+# Build output (objects per variant, AppImage AppDir, flatpak-builder state)
+build/
+.flatpak-builder/
+# The Windows icon resources (made by windres from um-multitool.rc)
+um-multitool-res.o
+um-multitool-res32.o
+
+# GLFW for the Windows cross-builds, fetched and built by vendor/build-glfw-mingw*.sh.
+# Native Linux builds use the distribution's GLFW (pkg-config glfw3).
+vendor/glfw-mingw/
+vendor/glfw-src/
+vendor/glfw-src-xp/
+vendor/glfw-src-xp33/
+vendor/glfw-mingw-xp32/
+vendor/glfw-mingw-xp64/
+# appimagetool and the AppImage runtime, fetched by build-appimage.sh (make appimage)
+vendor/appimagetool
+vendor/appimage-runtime-x86_64
+
+# The tool's own settings, log and local data (written beside the binary)
+um-multitool.cfg
+um-multitool-viewer.cfg
+um-multitool-ratings.tsv
+um-multitool-nodes.tsv
+um-multitool.log
+imgui.ini
+
+# Editor and assistant settings
+.claude
+.vscode
+# LibreOffice lock files
+.~lock*

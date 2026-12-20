@@ -39,7 +39,7 @@
 #include <unordered_set>
 #include <vector>
 
-#include "mob_script_check.hpp" // resources/universal-mod/um-dll, shared with um.dll
+#include "mob_script_check.hpp" // um-dll/: a copy of EI-Universal-Mod's um.dll checker, shared with um.dll
 #include "mob_file.hpp"
 #include "mpr_file.hpp"
 #include "../viewer/asset_source.hpp"

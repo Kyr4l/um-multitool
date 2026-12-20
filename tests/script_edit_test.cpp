@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Kyr4l
-// g++ -std=c++17 -I. -I.. -I../../../resources/universal-mod/um-dll tests/script_edit_test.cpp -o /tmp/script_edit_test && /tmp/script_edit_test [folder with .mob files ...]
+// g++ -std=c++17 -I. -Ium-dll tests/script_edit_test.cpp -o /tmp/script_edit_test && /tmp/script_edit_test [folder with .mob files ...]
 // With folders: every .mob script is read, written back, read again: the tree must be the same and the checker must report the same errors.
 #include <cstdio>
 #include <filesystem>

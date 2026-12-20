@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Kyr4l
-// g++ -std=c++17 -I. -I.. -I../../../resources/universal-mod/um-dll tests/engine_checks_test.cpp -o /tmp/engine_checks_test && /tmp/engine_checks_test [folder with .mob files ...]
+// g++ -std=c++17 -I. -Ium-dll tests/engine_checks_test.cpp -o /tmp/engine_checks_test && /tmp/engine_checks_test [folder with .mob files ...]
 // The game.exe script engine checks on small scripts; with folders: what they find in real maps (printed, for review).
 #include <cstdio>
 #include <filesystem>

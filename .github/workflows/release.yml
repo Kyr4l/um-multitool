@@ -1,0 +1,96 @@
+name: Release
+permissions:
+  contents: write
+on:
+  push:
+    branches: [ "master" ]
+  workflow_dispatch:
+jobs:
+  build-check:
+    # The sources must compile on a stock Linux; the shipped binaries are built locally and committed.
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install the build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++ make pkg-config libglfw3-dev libgl-dev
+
+      - name: Build um-multitool (Linux)
+        run: |
+          rm -f um-multitool
+          make linux
+          ./um-multitool --version
+
+      - name: Unit tests
+        run: |
+          set -e
+          g++ -std=c++17 -I. -Ium-dll tests/engine_checks_test.cpp -o /tmp/engine_checks_test && /tmp/engine_checks_test
+          g++ -std=c++17 -I. -Ium-dll tests/script_edit_test.cpp -o /tmp/script_edit_test && /tmp/script_edit_test
+          g++ -std=c++17 -I. -Ium-dll tests/rating_test.cpp mapedit/rating.cpp -o /tmp/rating_test && /tmp/rating_test
+          g++ -std=c++17 -O1 -Ium-dll tests/cursor_map_test.cpp -o /tmp/cursor_map_test && /tmp/cursor_map_test
+
+  release:
+    needs: build-check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract version
+        run: |
+          VERSION=$(sed -n 's/.*PROGRAM_VERSION = "\([^"]*\)".*/\1/p' version.hpp)
+          [ -n "$VERSION" ] || { echo "No PROGRAM_VERSION in version.hpp"; exit 1; }
+          echo "VERSION=$VERSION" >> $GITHUB_ENV
+
+      - name: Check that the committed binaries are this version
+        run: |
+          # The AppImage and the Flatpak are compressed: only the three plain binaries can be read.
+          for f in um-multitool um-multitool.exe um-multitool-xp32.exe; do
+            if LC_ALL=C grep -aoE '[0-9]+\.[0-9]+\.[0-9]+[a-z]?' "$f" | grep -qxF "$VERSION"; then
+              echo "$f: $VERSION"
+            else
+              echo "::error file=$f::$f does not carry version $VERSION (rebuild it before pushing)"
+              exit 1
+            fi
+          done
+          ls -la um-multitool um-multitool.exe um-multitool-xp32.exe um-multitool-x86_64.AppImage um-multitool-x86_64.flatpak
+
+      - name: Checksums
+        run: sha256sum um-multitool um-multitool.exe um-multitool-xp32.exe um-multitool-x86_64.AppImage um-multitool-x86_64.flatpak | tee SHA256SUMS.txt
+
+      - name: Upload release
+        uses: ncipollo/release-action@v1.12.0
+        with:
+          artifacts: |
+            um-multitool.exe
+            um-multitool-xp32.exe
+            um-multitool-x86_64.AppImage
+            um-multitool-x86_64.flatpak
+            um-multitool
+            SHA256SUMS.txt
+          token: ${{ secrets.GITHUB_TOKEN }}
+          makeLatest: true
+          name: um-multitool ${{ env.VERSION }}
+          tag: ${{ env.VERSION }}
+          commit: ${{ github.sha }}
+          prerelease: false
+          generateReleaseNotes: true
+          body: |
+            **Universal Mod Multitool** (`um-multitool`) ${{ env.VERSION }}: the Evil Islands modding toolkit of the [Universal Mod](https://github.com/Kyr4l/ei-universal-mod).
+
+            | File | System |
+            | :--- | :--- |
+            | `um-multitool.exe` | Windows, 64-bit |
+            | `um-multitool-xp32.exe` | Windows XP and newer, 32-bit |
+            | `um-multitool-x86_64.AppImage` | Linux, any recent distribution |
+            | `um-multitool-x86_64.flatpak` | Linux, Flatpak (`flatpak install --user um-multitool-x86_64.flatpak`) |
+            | `um-multitool` | Linux, needs the distribution's GLFW 3 |
+
+            First steps: [Get started](https://github.com/Kyr4l/ei-multitool#get-started).
+          omitBodyDuringUpdate: true
+          allowUpdates: true
+          removeArtifacts: true
+          artifactErrorsFailBuild: true

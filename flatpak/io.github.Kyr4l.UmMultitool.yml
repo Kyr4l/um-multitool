@@ -47,7 +47,7 @@ modules:
   - name: um-multitool
     buildsystem: simple
     build-commands:
-      - make -j"$FLATPAK_BUILDER_N_JOBS" linux PORTAL=1 UMDLL_DIR=um-dll
+      - make -j"$FLATPAK_BUILDER_N_JOBS" linux PORTAL=1
       - install -Dm755 um-multitool /app/bin/um-multitool
       - install -Dm644 lang/ru.txt /app/bin/lang/ru.txt
       - install -Dm644 assets/logo-256.png /app/bin/assets/logo-256.png
@@ -79,10 +79,5 @@ modules:
           - um-multitool-res32.o
           - imgui.ini
           - .flatpak-builder
-      # um.dll's mission script checker, shared with the Map Editor (UMDLL_DIR in the Makefile)
-      - type: file
-        path: ../../../resources/universal-mod/um-dll/mob_script_check.hpp
-        dest: um-dll
-      - type: file
-        path: ../../../resources/universal-mod/um-dll/mob_script_functions.hpp
-        dest: um-dll
+          - .git
+          - vendor/glfw-src
