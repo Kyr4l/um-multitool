@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Kyr4l
 # Flatpak manifest of um-multitool (make flatpak / build-flatpak.sh). The app is the same Linux binary as the
-# standalone one, built in the Freedesktop SDK with GLFW 3.4 (X11 + Wayland) as a module.
+# standalone one, built in the Freedesktop SDK with GLFW 3.5.1 (X11 + Wayland) as a module. Not 3.4: on Wayland
+# with libdecor (KDE Plasma...) it left the compositor's title bar on the undecorated splash screen.
 #
 # Sandbox (finish-args), each one needed by a feature:
 #   wayland / fallback-x11, dri, ipc   the GUI (GLFW, OpenGL)
@@ -38,8 +39,8 @@ modules:
       - -DGLFW_BUILD_X11=ON
     sources:
       - type: archive
-        url: https://github.com/glfw/glfw/releases/download/3.4/glfw-3.4.zip
-        sha256: b5ec004b2712fd08e8861dc271428f048775200a2df719ccf575143ba749a3e9
+        url: https://github.com/glfw/glfw/releases/download/3.5.1/glfw-3.5.1.zip
+        sha256: ea79bc5feffc254c87291980c2d0bce9acebb68c4983b79f961dcd2cb8a611a0
     cleanup:
       - /include
       - /lib/cmake
