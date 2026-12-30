@@ -347,10 +347,10 @@ static void DiplomacyLayer(App& app) {
     ImGui::SetNextItemWidth(200);
     auto groupText = [&](int g) {
         const std::string name = DiplomacyGroupName(table, g);
-        return "Group " + std::to_string(g) + (name.empty() ? "" : " " + name);
+        return std::string(i18n::Tr("Group")) + " " + std::to_string(g) + (name.empty() ? "" : " " + name);
     };
     const std::string current = app.dipSeenFrom < 0
-        ? (fromSelection ? "Selected unit (" + groupText(seen) + ")" : std::string("Selected unit (none: 0)"))
+        ? (fromSelection ? std::string(i18n::Tr("Selected unit")) + " (" + groupText(seen) + ")" : std::string(i18n::Tr("Selected unit (none: 0)")))
         : groupText(seen);
     if (ImGui::BeginCombo("##dipSeenFrom", current.c_str(), ImGuiComboFlags_HeightLarge)) {
         if (ImGui::Selectable("Selected unit", app.dipSeenFrom < 0)) app.dipSeenFrom = -1;
@@ -365,7 +365,7 @@ static void DiplomacyLayer(App& app) {
     ImGui::AlignTextToFramePadding();
     ImGui::TextUnformatted("Show");
     ImGui::SameLine(100);
-    static const char* const kNames[3] = {"Friend", "Neutral", "Enemy"};
+    static const char* const kNames[3] = {"Ally", "Neutral", "Enemy"};
     static const ImVec4 kColors[3] = {ImVec4(0.35f, 0.8f, 0.35f, 1), ImVec4(0.9f, 0.8f, 0.25f, 1), ImVec4(0.9f, 0.3f, 0.25f, 1)};
     for (int k = 0; k < 3; ++k) {
         if (k) ImGui::SameLine();

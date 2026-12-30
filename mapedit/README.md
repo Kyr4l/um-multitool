@@ -28,7 +28,7 @@ The score is the sum of five factors (the Rating tab shows each as points of its
 | Enemy Power | 5000 | the aggro groups' strength (on a log scale of their total and of the strongest one, so early and late quests stay apart): units that wake each other (each unit's call-for-help radius), power = square root of (effective HP x damage per second). Effective HP counts absorption, damage per second the hit chance (the unit's To Hit against the Human Hero's Parry, the game's own formula) and the attack rate. |
 | Density | 1300 | how many units an aggro group holds on average (8 = the maximum). |
 
-From the game.exe reverse (docs/game-exe): an aggro group joins only units whose sides are friends (the map's diplomacy table: `Brain::CallForHelp` calls friends only), and a unit's damage per second and staying power use the game's own hit roll (`ComputeHitChance`: the to-hit random spread, the weapon weights) against a hero of the unit's own level, both ways.
+From the game.exe reverse (docs/game-exe): an aggro group joins only units whose sides are allies (the map's diplomacy table: `Brain::CallForHelp` calls allies only), and a unit's damage per second and staying power use the game's own hit roll (`ComputeHitChance`: the to-hit random spread, the weapon weights) against a hero of the unit's own level, both ways.
 | Stealth | 1500 | how much of the walk (deploy area, the script's objectives in order, the exit) lies inside a unit's detection: its sight times the hero's visibility, or its life sense times the hero's life signature (game.exe's vision, unit-ai.md 4.1), a guard's radius, a patrol's path. |
 | Duration | 1000 | the walk's length, only counted when it has real fights. |
 | Ambushes | 1200 | units the script spawns (`AddUnitToServer`) and how strong they are. |
@@ -60,8 +60,8 @@ Every unit is counted with its prototype's row of the database's Monsters sheet.
 - Layers → **Diplomacy**: tags over units showing their diplomacy group (`UNIT player`) and how another group sees them, for maps with large diplomacy tables.
   - **Tags**: *Off*, *Selected* (the selected units) or *All* (every unit of the shown maps, plus a ring of the tag's colour on the ground under each one). Saved in um-multitool.cfg.
   - **Relations of**: the group whose relations the tags show. By default it is the selected unit's group (group 0 while nothing is selected); it can be pinned to any of the 32 groups.
-  - Each tag shows the group number, its name from the table (names left at the editors' default `Player-N` are not shown), and `→ friend / neutral / enemy`: what the chosen group thinks of that unit's group. Units of the chosen group itself say *same group*. The colours are the Diplomacy tab's.
-  - **Show**: hide the friends, neutrals or enemies. **Both ways** (saved): when the unit's group thinks something else of the chosen group, the tag adds it after `←`.
+  - Each tag shows the group number, its name from the table (names left at the editors' default `Player-N` are not shown), and `→ ally / neutral / enemy`: what the chosen group thinks of that unit's group. Units of the chosen group itself say *own group*. The colours are the Diplomacy tab's.
+  - **Show**: hide the allies, neutrals or enemies. **Both ways** (saved): when the unit's group thinks something else of the chosen group, the tag adds it after `←`.
   - The table is the active map's, else the first loaded map that has one (a quest map has none of its own). Without any table the tags show only the group numbers.
   - The bottom-right corner of the view names the chosen group and counts the units by relation. The tags follow table edits at once.
 - Texts over the view (labels, tags) never cover each other: those of selected objects are placed first, then the nearest to the camera; a text that would cover another moves up or down a little (a thin line joins it to its point), and one with no free place near is left out (a tag's ring stays). They follow the camera in the same frame as the 3D scene.
@@ -179,7 +179,7 @@ The **mode** selector in the toolbar works like Blender's: **Object mode** selec
 
 ## Diplomacy tab
 
-The active map's diplomacy table (`DIPLOMATION`), like ei_maper's: 32 player groups, each cell the attitude of the row's group towards the column's, 0 friend (green), 1 neutral (yellow), 2 enemy (red). Click a cell for the next value, right-click for the previous one. **Both ways** (on by default) sets the opposite cell too. A group's cell with itself is not editable. Hovering a cell shows the groups' names. Changes are undoable and saved with Ctrl+S.
+The active map's diplomacy table (`DIPLOMATION`), like ei_maper's: 32 player groups, each cell the attitude of the row's group towards the column's, 0 ally (green), 1 neutral (yellow), 2 enemy (red). Click a cell for the next value, right-click for the previous one. **Both ways** (on by default) sets the opposite cell too. A group's cell with itself is not editable. Hovering a cell shows the groups' names. Changes are undoable and saved with Ctrl+S.
 
 ## Quest tab
 

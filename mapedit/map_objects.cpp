@@ -641,7 +641,7 @@ void FindWindow(App& app) {
 
 // ------------------------------------------------------------------------------------------------
 // Diplomacy: the active map's 32 x 32 table between player groups (DIPLOMATION), as ei_maper edits it:
-// 0 friend (green), 1 neutral (yellow), 2 enemy (red); a double-click cycles the value, both ways by default.
+// 0 ally (green), 1 neutral (yellow), 2 enemy (red); a double-click cycles the value, both ways by default.
 // Cell [row r][column c] = what group r thinks of group c; the mirror cell [c][r] is the opposite opinion.
 // ------------------------------------------------------------------------------------------------
 
@@ -650,7 +650,7 @@ static ImVec4 DiplomacyColor(int v) {
 }
 
 static std::string DiplomacyWord(int v) {
-    return v == 0 ? i18n::Tr("friend") : v == 1 ? i18n::Tr("neutral") : v == 2 ? i18n::Tr("enemy") : std::string(i18n::Tr("value")) + " " + std::to_string(v);
+    return v == 0 ? i18n::Tr("ally") : v == 1 ? i18n::Tr("neutral") : v == 2 ? i18n::Tr("enemy") : std::string(i18n::Tr("value")) + " " + std::to_string(v);
 }
 
 // The groups that group `g` thinks of as value `v` (row) or that think of `g` as `v` (column), as "0 3 12".
@@ -689,7 +689,7 @@ void DiplomacyTab(App& app) {
     ImGui::TextWrapped("A row is the group that has the opinion, a column the group it has the opinion about: row 0, column 3 is what group 0 thinks of group 3. The mirror cell (row 3, column 0) is the opposite opinion, what group 3 thinks of group 0: the two may differ.");
     ImGui::PopStyleColor();
     ImGui::Checkbox("Both ways", &app.dipSymmetric);
-    if (ImGui::IsItemHovered()) ImGui::SetTooltip("On: a change is written to the cell and to its mirror cell, so the two groups think the same of each other.\nOff: only the cell you change; group 0 can be hostile to group 3 while group 3 stays friendly to group 0.");
+    if (ImGui::IsItemHovered()) ImGui::SetTooltip("On: a change is written to the cell and to its mirror cell, so the two groups think the same of each other.\nOff: only the cell you change; group 0 can be hostile to group 3 while group 3 stays allied with group 0.");
     ImGui::SameLine();
     ImGui::Checkbox("Mark pairs that differ", &app.dipMarkAsym);
     int differing = 0;

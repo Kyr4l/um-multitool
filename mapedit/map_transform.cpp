@@ -586,6 +586,7 @@ static void PlaceViewTexts(ImDrawList* draw, std::vector<ViewText>& texts, std::
             draw->AddRect(ImVec2(x, y), ImVec2(x + w, y + h), t.accent, 3.0f, 0, t.priority >= 2 ? 2.0f : 1.0f);
             draw->AddCircleFilled(ImVec2(x + pad + dot, y + h * 0.5f), dot, t.accent, 12);
             float tx = x + pad + dot * 2 + pad;
+            const i18n::Verbatim asIs; // the diplomacy tags: words already translated, group names are the map's
             for (const auto& p : t.parts) {
                 draw->AddText(ImVec2(tx, y + 2), p.second, p.first.c_str());
                 tx += ImGui::CalcTextSize(p.first.c_str()).x + gap;
@@ -606,10 +607,12 @@ static void DiplomacyTags(App& app, ImDrawList* draw, ImVec2 min, ImVec2 size, s
     if (mode <= 0 || app.mobs.empty()) return;
     const mob::File* table = DiplomacyTable(app);
     const int seen = DiplomacySeenFrom(app);
-    // kinds: 0 friend, 1 neutral, 2 enemy (the table's values), 3 the chosen group itself, 4 unknown (no table / other value)
+    // kinds: 0 ally, 1 neutral, 2 enemy (the table's values), 3 the chosen group itself, 4 unknown (no table / other value)
     static const ImU32 kColor[5] = {IM_COL32(89, 204, 89, 255), IM_COL32(230, 204, 64, 255), IM_COL32(230, 77, 64, 255),
                                     IM_COL32(140, 140, 255, 255), IM_COL32(170, 170, 175, 255)};
-    static const char* const kWord[5] = {"friend", "neutral", "enemy", "same group", "?"};
+    static const char* const kEnglish[5] = {"ally", "neutral", "enemy", "own group", "?"};
+    const char* kWord[5];
+    for (int k = 0; k < 5; ++k) kWord[k] = i18n::Tr(kEnglish[k]);
     auto relation = [&](int from, int to) {
         if (!table) return 4;
         const int v = table->diplomacy[static_cast<size_t>(from) * 32 + static_cast<size_t>(to)];
@@ -678,11 +681,11 @@ static void DiplomacyTags(App& app, ImDrawList* draw, ImVec2 min, ImVec2 size, s
     }
     // The legend and the counts, at the view's bottom right (kept free of other texts).
     std::vector<std::pair<std::string, ImU32>> legend;
-    if (!table) legend.push_back({"No diplomacy table loaded: groups only", kColor[4]});
+    if (!table) legend.push_back({i18n::Tr("No diplomacy table loaded: groups only"), kColor[4]});
     else {
-        legend.push_back({"Relations of group " + std::to_string(seen) + (names[seen].empty() ? "" : " " + names[seen]) + ":", kColor[3]});
-        for (int k : {2, 1, 0}) legend.push_back({std::to_string(counts[k]) + " " + kWord[k], kColor[k]});
-        if (counts[4]) legend.push_back({std::to_string(counts[4]) + " other value", kColor[4]});
+        legend.push_back({std::string(i18n::Tr("Relations of group")) + " " + std::to_string(seen) + (names[seen].empty() ? "" : " " + names[seen]) + ":", kColor[3]});
+        for (int k : {2, 1, 0}) legend.push_back({std::string(kWord[k]) + ": " + std::to_string(counts[k]), kColor[k]});
+        if (counts[4]) legend.push_back({std::string(i18n::Tr("other value")) + ": " + std::to_string(counts[4]), kColor[4]});
     }
     float w = 8;
     for (const auto& p : legend) w += ImGui::CalcTextSize(p.first.c_str()).x + 12;
@@ -691,6 +694,7 @@ static void DiplomacyTags(App& app, ImDrawList* draw, ImVec2 min, ImVec2 size, s
     draw->AddRectFilled(at, ImVec2(at.x + w, at.y + lineH + 8), IM_COL32(18, 20, 24, 215), 3.0f);
     reserved.push_back(ImVec4(at.x, at.y, at.x + w, at.y + lineH + 8));
     float x = at.x + 8;
+    const i18n::Verbatim asIs; // already translated; the group name is the map's
     for (const auto& p : legend) {
         draw->AddText(ImVec2(x, at.y + 4), p.second, p.first.c_str());
         x += ImGui::CalcTextSize(p.first.c_str()).x + 12;

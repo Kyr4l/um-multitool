@@ -1154,7 +1154,7 @@ static void ObjectDetails(App& app, const mob::File& fileIn, int fileIndex, cons
             Label("Group (diplomacy)");
             if (ImGui::IsItemHovered())
                 ImGui::SetTooltip("The player group it belongs to (ei_maper's \"Player\"): one of the 32 groups of the\n"
-                                  "Diplomacy tab, which says who is friend, neutral or enemy to whom");
+                                  "Diplomacy tab, which says who is ally, neutral or enemy to whom");
             if (EditU32("##player", static_cast<uint32_t>(std::max(o.player, 0)), u))
                 CommitField(app, objectIndex, mob::kObjPlayer, std::vector<uint8_t>{static_cast<uint8_t>(std::min<uint32_t>(u, 255))});
             Label("Engine type");

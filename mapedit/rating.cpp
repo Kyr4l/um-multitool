@@ -324,7 +324,7 @@ Result Rate(const Input& in, const Monsters& db, const Params& p) {
     const float anchorPull = p.anchorPullUnits * db.anchorUnit;
     if (anchorPull <= 0) { r.note = "the database has no unit with damage"; return r; }
 
-    // -- who is an enemy: the last map's diplomacy table (0 friend, 1 neutral, 2 enemy), else any group but the player's
+    // -- who is an enemy: the last map's diplomacy table (0 ally, 1 neutral, 2 enemy), else any group but the player's
     const mob::File* dip = nullptr;
     for (const mob::File* f : in.files) if (f && f->hasDiplomacy && f->diplomacy.size() >= 32 * 32) dip = f;
     auto hostile = [&](int player) {
@@ -540,7 +540,7 @@ Result Rate(const Input& in, const Monsters& db, const Params& p) {
     auto find = [&](int i) { while (parent[static_cast<size_t>(i)] != i) { parent[static_cast<size_t>(i)] = parent[static_cast<size_t>(parent[static_cast<size_t>(i)])]; i = parent[static_cast<size_t>(i)]; } return i; };
     for (size_t a = 0; a < enemies.size(); ++a)
         for (size_t b = a + 1; b < enemies.size(); ++b) {
-            // Brain::CallForHelp (unit-ai.md 5.2): only units whose side is a friend of the caller's answer; the fight then spreads from them
+            // Brain::CallForHelp (unit-ai.md 5.2): only units whose side is an ally of the caller's answer; the fight then spreads from them
             if (!friends(enemies[a].side, enemies[b].side)) continue;
             const float dx = enemies[a].pos.x - enemies[b].pos.x, dy = enemies[a].pos.y - enemies[b].pos.y, link = std::max(enemies[a].help, enemies[b].help);
             if (dx * dx + dy * dy <= link * link) parent[static_cast<size_t>(find(static_cast<int>(a)))] = find(static_cast<int>(b));

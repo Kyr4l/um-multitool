@@ -225,7 +225,7 @@ struct File {
     size_t aiGraphBytes = 0;
     size_t aiGraphAt = 0;         // AI_GRAPH's payload (0: none or not understood), see AiCost
     int aiW = 0, aiH = 0;         // its grid: one node per 4 x 4 world units
-    // DIPLOMATION: the 32 x 32 table between player groups (0 friend, 1 neutral, 2 enemy) and their names.
+    // DIPLOMATION: the 32 x 32 table between player groups (0 ally, 1 neutral, 2 enemy) and their names.
     bool hasDiplomacy = false;
     size_t diplomacyAt = 0;              // the table's payload in the file
     std::vector<int32_t> diplomacy;      // row-major, 32 x 32
